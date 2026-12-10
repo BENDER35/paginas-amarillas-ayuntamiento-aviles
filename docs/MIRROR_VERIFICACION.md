@@ -31,11 +31,25 @@ Como espejar referencias no crea commits nuevos, los dos espejos no forman bucle
 - [x] **Pruebas del programa:** `bash tests/probar.sh` → TODO CORRECTO
       (Java 18 checks + .NET 6 checks externos; pruebas internas Java 12/12 y
       .NET 11/11). El `.exe` de Windows además se ejecutó con Wine: `--probar` 11/11, exit 0.
-- [ ] **GitHub → GitLab:** pendiente en el momento del commit inicial; ver resultado abajo.
-- [ ] **GitLab → GitHub:** pendiente; ver resultado abajo.
-- [ ] **Sincronización local:** `scripts/mirror_sync.sh --dry-run`.
+- [x] **GitHub → GitLab:** commit `e571d2b` (`test automatic mirror`) subido solo a
+      GitHub; la acción `Mirror GitHub -> GitLab` terminó en *success* (5 s) y
+      `origin/main == gitlab/main == e571d2b8846a325795092bfcdabe10271fd326a1`.
+- [x] **GitLab → GitHub:** commit `6247111` (`test mirror GL to GH`) subido solo a
+      GitLab. La pipeline de GitLab CI de ese commit falló por `ci_quota_exceeded`
+      (los tres jobs, incluida `mirror-a-github`, bloqueados por cuota de runners,
+      ajeno al código), pero el workflow programado `Espejo GitLab -> GitHub
+      (programado)` —lanzado manualmente con *workflow_dispatch*— lo reflejó en
+      GitHub en *success* (5 s): `origin/main == gitlab/main ==
+      6247111fbe3161a180214f4fc44738bb89a1a13a`. El job `mirror-a-github` de
+      `.gitlab-ci.yml` queda listo para cuando la cuota se renueve; el workflow
+      programado (cada 15 min) cubre el espejo mientras tanto.
+- [x] **Sincronización local:** `scripts/mirror_sync.sh --dry-run` →
+      «Ya están sincronizados» (ambos SHA iguales).
 
 ## Resultado
 
-Pendiente de completar tras la primera sincronización (se actualiza en el commit
-siguiente, publicado en ambos lados).
+Confirmado el 2026-12-10: espejo bidireccional automático operativo en ambos
+sentidos (GitHub Actions en el acto para GitHub → GitLab; workflow programado
+cada 15 min + job de GitLab CI para GitLab → GitHub). Sin bucles: ningún job
+crea commits nuevos. Ambos repos quedan idénticos en `6247111` tras las pruebas;
+el presente registro se publica después en ambos lados con `scripts/mirror_push.sh`.
